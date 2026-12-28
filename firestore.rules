@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // GANTI dengan emel Google anda (huruf kecil). Emel ini sentiasa menjadi pentadbir.
+    // Log masuk dengan butang Google, kerana emel pemilik mesti disahkan.
+    function pemilik() {
+      return request.auth.token.email.lower() == 'emel-anda@gmail.com' && request.auth.token.email_verified == true;
+    }
+
+    function masuk() { return request.auth != null; }
+    function saya() { return get(/databases/$(database)/documents/akses/$(request.auth.uid)).data; }
+    function admin() { return masuk() && (pemilik() || saya().peranan == 'admin'); }
+    // a ialah asrama: L (lelaki) atau P (perempuan). LP bermaksud kedua-duanya.
+    function guru(a) {
+      return admin() || (masuk() && saya().peranan == 'guru' && saya().asrama in [a, 'LP']);
+    }
+    function ahli(a) {
+      return guru(a) || (masuk() && saya().peranan == 'pengawas' && saya().asrama in [a, 'LP']);
+    }
+
+    // Tarikh hari ini waktu Malaysia (UTC+8), bentuk 2026-01-31.
+    function dua(n) { return n < 10 ? '0' + string(n) : string(n); }
+    function hariIni() {
+      let k = request.time + duration.value(8, 'h');
+      return string(k.year()) + '-' + dua(k.month()) + '-' + dua(k.day());
+    }
+
+    // Pendaftaran dan kelulusan. Sesiapa boleh memohon, tetapi hanya pentadbir boleh meluluskan.
+    match /akses/{id} {
+      function permohonan() {
+        let d = request.resource.data;
+        return masuk() && id == request.auth.uid
+          && d.keys().hasOnly(['nama', 'emel', 'mohon', 'asrama', 'peranan'])
+          && d.peranan == 'menunggu'
+          && d.emel == request.auth.token.email.lower()
+          && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 80
+          && d.mohon in ['pengawas', 'guru']
+          && d.asrama in ['L', 'P'];
+      }
+      function kelulusan() {
+        return request.resource.data.peranan in ['admin', 'guru', 'pengawas', 'menunggu', 'ditolak']
+          && request.resource.data.asrama in ['L', 'P', 'LP'];
+      }
+      allow get: if masuk() && (id == request.auth.uid || admin());
+      allow list: if admin();
+      allow create: if permohonan() || (admin() && kelulusan());
+      allow update: if admin() && kelulusan();
+    }
+
+    match /asrama/{a} {
+      // Tingkatan dan nama murid.
+      match /tingkatan/{id} {
+        allow read: if ahli(a);
+        allow create, update: if admin();
+      }
+
+      // Satu dokumen bagi setiap waktu: 2026-01-31_zohor. Pengawas hanya mencapai rekod hari ini.
+      match /sesi/{id} {
+        function hariIniSahaja() { return id.split('_')[0] == hariIni(); }
+        function sah() {
+          return id == request.resource.data.tarikh + '_' + request.resource.data.waktu
+            && request.resource.data.waktu in ['subuh', 'zohor', 'asar', 'maghrib', 'isyak']
+            && request.resource.data.keys().hasOnly(['tarikh', 'waktu', 't', 'oleh']);
+        }
+        allow get: if guru(a) || (ahli(a) && hariIniSahaja());
+        allow list: if guru(a);
+        allow create, update: if sah() && (guru(a) || (ahli(a) && hariIniSahaja()));
+      }
+
+      // Laporan masalah. Pengawas membaca laporan sendiri sahaja; guru dan pentadbir membaca semua.
+      match /masalah/{id} {
+        function laporanBaru() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['tarikh', 'waktu', 'jenis', 'murid', 'butiran', 'uid', 'oleh', 'masa', 'status', 'balas'])
+            && d.uid == request.auth.uid
+            && d.masa == request.time
+            && d.status == 'baru' && d.balas == ''
+            && d.murid is list && d.murid.size() <= 30
+            && d.butiran is string && d.butiran.size() > 0 && d.butiran.size() <= 2000;
+        }
+        allow read: if guru(a) || (masuk() && resource.data.uid == request.auth.uid);
+        allow create: if ahli(a) && laporanBaru();
+        allow update: if guru(a)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'balas'])
+          && request.resource.data.status in ['baru', 'tindakan', 'selesai'];
+      }
+    }
+  }
+}

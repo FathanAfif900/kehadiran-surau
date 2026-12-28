@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kehadiran surau</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#006d77">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23006d77'/><path d='M7 26V15q0-3 9-9 9 6 9 9v11h-6v-6q0-3-3-3t-3 3v6z' fill='white'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gaya.css"></head><body>
+<header id="atas"><div class="w">
+<div class="row sp"><h1>Kehadiran surau</h1><button id="keluar" hidden>Log keluar</button></div>
+<nav id="nav" hidden aria-label="Bahagian"><a href="#tanda">Tanda</a><a href="#masalah">Masalah<b id="bM"></b></a><a href="#laporan">Laporan</a><a href="#murid">Murid</a><a href="#akses">Akses<b id="bA"></b></a></nav></div></header>
+
+<main class="w">
+<section id="v-masuk"><h2 id="mH">Log masuk</h2><p id="mm" role="status">Memuatkan…</p>
+<form id="fMasuk" class="borang" hidden><label>Emel<input id="fe" type="email" required autocomplete="username" autocapitalize="none"></label><label>Kata laluan<input id="fk" type="password" required></label>
+<button class="pri" id="fG"></button><div class="row"><button type="button" id="fT"></button><button type="button" id="fL">Lupa kata laluan</button></div><hr><button type="button" id="google">Log masuk dengan Google</button></form>
+<form id="fMohon" class="borang" hidden><label>Nama penuh<input id="pn" required maxlength="80" autocomplete="name"></label><label>Saya<select id="pj"><option value="pengawas">Pengawas surau</option><option value="guru">Guru</option></select></label><label>Asrama<select id="pa" required><option value="">Pilih asrama</option><option value="L">Lelaki</option><option value="P">Perempuan</option></select></label><button class="pri" id="pG">Hantar untuk kelulusan</button></form>
+<div><a class="btn" id="contoh" href="?contoh" hidden>Cuba dengan data contoh</a></div></section>
+<p id="load" role="status" hidden>Memuatkan rekod…</p>
+<p class="note" id="demo" hidden>Ini data contoh. Perubahan hilang apabila halaman dimuat semula. Lihat sebagai <a href="?contoh">pentadbir</a>, <a href="?contoh=guru">guru</a>, <a href="?contoh=lelaki">pengawas lelaki</a> atau <a href="?contoh=perempuan">pengawas perempuan</a>.</p>
+
+<div class="seg2" id="asrama" role="group" aria-label="Asrama" hidden></div>
+
+<section id="v-tanda" hidden>
+<div class="row sp"><h2 id="hari"></h2><div class="date" id="pilihHari"><button data-a="hariKe" data-v="-1" aria-label="Hari sebelum">‹</button><input type="date" id="tarikh" aria-label="Tarikh"><button data-a="hariKe" data-v="1" id="esok" aria-label="Hari berikut">›</button><button data-a="hariIni">Hari ini</button></div></div>
+<div class="waktu" id="waktu" role="group" aria-label="Waktu solat"></div>
+<div class="cip" id="tingT" role="group" aria-label="Tingkatan"></div>
+<div class="nums" id="nums" aria-live="polite"></div>
+<div class="row"><button class="pri" data-a="baki" data-v="H">Baki semua hadir</button><button data-a="baki" data-v="T">Baki tidak hadir</button><button data-a="undur" id="undur">Undur</button><button data-a="kosong" id="kosong">Kosongkan</button></div>
+<p class="stat" id="simpan" role="status"></p>
+<input type="search" id="cari" placeholder="Cari nama murid" aria-label="Cari nama murid">
+<ol id="senarai"></ol></section>
+
+<section id="v-masalah" hidden><div class="row sp"><h2 id="xT"></h2><button class="pri" data-d="lapor">Lapor masalah</button></div>
+<div class="set" id="xF"><label>Tunjuk<select id="xS"><option value="buka">Belum selesai</option><option value="">Semua</option><option value="selesai">Selesai</option></select></label></div>
+<ol class="al" id="xL"></ol></section>
+
+<section id="v-laporan" hidden>
+<div class="seg3" role="group" aria-label="Jenis laporan"><button data-a="mod" data-v="minggu">Mingguan</button><button data-a="mod" data-v="bulan">Bulanan</button><button data-a="mod" data-v="tahun">Keseluruhan</button></div>
+<div class="row sp"><h2 id="tajuk"></h2><div class="date"><button data-a="julatKe" data-v="-1" aria-label="Sebelum">‹</button><button data-a="julatKe" data-v="1" id="depan" aria-label="Berikut">›</button></div></div>
+<div class="set"><label id="lA">Asrama<select id="lAsr"></select></label><label>Tingkatan<select id="lTing"></select></label><label>Waktu<select id="lWaktu"></select></label><label>Susun<select id="lSusun"><option value="nama">Ikut nama</option><option value="kerap">Paling banyak tidak hadir</option></select></label></div>
+<div id="lap"></div>
+<div class="row" id="muat" hidden><button class="pri" data-a="eksport" data-v="pdf">PDF untuk cetak</button><button data-a="eksport" data-v="xlsx">Excel</button><button data-a="eksport" data-v="csv">CSV</button><span class="stat" id="fail" role="status"></span></div></section>
+
+<section id="v-murid" hidden>
+<div id="kosongT" hidden><p style="margin-bottom:12px">Mulakan dengan senarai tingkatan untuk asrama lelaki dan perempuan, kemudian tampal nama murid bagi setiap tingkatan.</p><button class="pri" data-a="semuaTing">Tambah Tingkatan 1 hingga 6 Atas</button></div>
+<div class="cip" id="tingM" role="group" aria-label="Tingkatan"></div>
+<div id="isiM" class="grup"><div class="row sp"><h2 id="mT"></h2><button class="pri" data-d="tambah">Tambah murid</button></div>
+<ol id="mL"></ol><div id="mK"></div></div>
+<div class="row"><button data-d="tingBaru">Tambah tingkatan</button><button data-d="tingNama" id="tingNama">Tukar nama tingkatan</button><button class="bad" data-d="tingSorok" id="tingSorok">Sorokkan tingkatan</button></div>
+<div id="tK"></div></section>
+
+<section id="v-akses" hidden><div id="aM" class="grup"></div><h2 id="aT"></h2><ol class="al" id="aL"></ol><div id="aX"></div>
+<p class="stat">Pengawas menanda hari ini sahaja dan melapor masalah. Guru menanda mana-mana hari, membaca masalah dan melihat laporan. Pentadbir juga mengurus nama murid dan akses.</p></section>
+</main><dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
